@@ -108,36 +108,6 @@ def test_openconnect_sso_internals_match_what_we_call():
     assert sso.APP_NAME == "openconnect-sso"
 
 
-# --- Touch ID for sudo -------------------------------------------------------
-
-TEMPLATE = (
-    "# sudo_local: local config file which survives system update\n"
-    "# uncomment following line to enable Touch ID for sudo\n"
-    "#auth       sufficient     pam_tid.so\n"
-)
-
-
-def test_commented_template_is_not_enabled():
-    assert not cli.touch_id_enabled(TEMPLATE)
-    assert not cli.touch_id_enabled("")
-
-
-def test_enabling_keeps_existing_lines_and_is_idempotent():
-    other = "auth       sufficient     pam_watchid.so\n"
-    once = cli.with_touch_id(other)
-    assert once == other + cli.TOUCH_ID_LINE + "\n"
-    assert cli.touch_id_enabled(once)
-    assert cli.with_touch_id(once) == once
-
-
-def test_enabling_from_nothing_writes_just_the_line():
-    assert cli.with_touch_id("") == cli.TOUCH_ID_LINE + "\n"
-
-
-def test_differently_spaced_line_counts_as_enabled():
-    assert cli.touch_id_enabled("auth sufficient pam_tid.so\n")
-
-
 # --- starting the tunnel -----------------------------------------------------
 
 

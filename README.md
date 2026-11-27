@@ -33,9 +33,6 @@ It asks for:
 - **VPN server** — defaults to the NUS staff endpoint; change it if yours differs.
 - **NUS user ID** — exactly as you type it on the NUS sign-in page.
 - **NUS password** — stored in the macOS Keychain, never in a file.
-- **Touch ID for sudo** — optional. Starting the tunnel needs `sudo`; this adds
-  one line to `/etc/pam.d/sudo_local` so a fingerprint replaces your Mac
-  password. It applies to every `sudo` command, not only this tool.
 
 Run it again any time to change the password or the server.
 
@@ -47,8 +44,8 @@ Run it again any time to change the password or the server.
 | `vpn down`   | Disconnects and restores DNS and routes |
 | `vpn status` | Says whether the tunnel is running (exit code 0 if connected, 1 if not) |
 
-`vpn up` asks for `sudo` first (Touch ID or your Mac password), so a refusal
-does not cost you an MFA approval. The tunnel keeps running after you close
+Starting the tunnel needs `sudo`. `vpn up` asks for your Mac password first,
+so a refusal does not cost you an MFA approval. The tunnel keeps running after you close
 the terminal.
 
 ## What it does not do
@@ -102,8 +99,6 @@ rm -r ~/.config/openconnect-sso ~/Library/Logs/nus-vpn.log
 ```
 
 Remove the saved password in Keychain Access (search for `openconnect-sso`).
-To turn Touch ID for sudo back off, delete the `pam_tid.so` line from
-`/etc/pam.d/sudo_local` with `sudo`.
 
 ## Development
 

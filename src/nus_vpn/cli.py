@@ -18,16 +18,12 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
 DEFAULT_SERVER = "https://8d0c.vpn.sse.cisco.com/NUSStaff"
 AC_VERSION = "4.7.00136"  # the AnyConnect version openconnect-sso reports by default
 LOG_PATH = Path("~/Library/Logs/nus-vpn.log").expanduser()
-SUDO_PAM = Path("/etc/pam.d/sudo")
-SUDO_LOCAL = Path("/etc/pam.d/sudo_local")
-TOUCH_ID_LINE = "auth       sufficient     pam_tid.so"
 
 # Rules run top to bottom, once a second, on every sign-in page. A `stop` rule
 # that matches ends the pass AND the once-a-second repeat for that page.
@@ -73,58 +69,11 @@ class VpnError(Exception):
     """A failure to report to the user as one line."""
 
 
-# --- Touch ID for sudo -------------------------------------------------------
-
-
-def touch_id_enabled(sudo_local_text: str) -> bool:
-    return any(
-        line.split()[:3] == TOUCH_ID_LINE.split()
-        for line in sudo_local_text.splitlines()
-    )
-
-
-def with_touch_id(sudo_local_text: str) -> str:
-    """The sudo_local content with Touch ID enabled; existing lines are kept."""
-    if touch_id_enabled(sudo_local_text):
-        return sudo_local_text
-    head = sudo_local_text.rstrip("\n")
-    return (head + "\n" if head else "") + TOUCH_ID_LINE + "\n"
-
-
 def _read(path: Path) -> str:
     try:
         return path.read_text()
     except OSError:
         return ""
-
-
-def _offer_touch_id() -> None:
-    if touch_id_enabled(_read(SUDO_LOCAL)):
-        print("Touch ID for sudo is already on.")
-        return
-    if "sudo_local" not in _read(SUDO_PAM):
-        print("This macOS has no sudo_local; sudo will ask for your Mac password.")
-        return
-    answer = input(
-        f"Turn on Touch ID for sudo? Adds one line to {SUDO_LOCAL}; "
-        "applies to every sudo command. [Y/n] "
-    )
-    if answer.strip().lower() not in ("", "y", "yes"):
-        print("Skipped. sudo will ask for your Mac password on each connect.")
-        return
-    with tempfile.NamedTemporaryFile("w", suffix=".sudo_local", delete=False) as tmp:
-        tmp.write(with_touch_id(_read(SUDO_LOCAL)))
-    try:
-        subprocess.run(
-            ["sudo", "install", "-o", "root", "-g", "wheel", "-m", "0444",
-             tmp.name, str(SUDO_LOCAL)],
-            check=True,
-        )
-    except subprocess.CalledProcessError:
-        raise VpnError(f"Could not write {SUDO_LOCAL}.") from None
-    finally:
-        os.unlink(tmp.name)
-    print("Touch ID for sudo is on.")
 
 
 # --- setup -------------------------------------------------------------------
@@ -179,7 +128,6 @@ def setup() -> int:
 
     save_config(server, user)
     print("Saved the sign-in settings and auto-fill rules.")
-    _offer_touch_id()
     if _find_openconnect() is None:
         print("openconnect is missing. Install it: brew install openconnect")
     print("Done. Connect with: vpn up")
@@ -356,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="vpn", description="Sign in to the NUS VPN without typing your credentials."
     )
     commands = parser.add_subparsers(dest="command", metavar="COMMAND")
-    commands.add_parser("setup", help="save your NUS login and turn on Touch ID for sudo")
+    commands.add_parser("setup", help="save your NUS login")
     commands.add_parser("up", help="sign in (you approve MFA) and connect")
     commands.add_parser("down", help="disconnect")
     commands.add_parser("status", help="show whether the VPN is connected")
