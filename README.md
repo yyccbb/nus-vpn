@@ -13,14 +13,18 @@ brew install openconnect
 ```
 
 ```sh
-uv tool install .
+uv tool install git+https://github.com/yyccbb/nus-vpn
 ```
 
-This puts `vpn` on your PATH (run `uv tool update-shell` if `~/.local/bin` is
-not on it yet). The install is about 600 MB, almost all of it the Qt browser
-that `openconnect-sso` needs.
+This needs [uv](https://docs.astral.sh/uv/) (`brew install uv`) and puts `vpn`
+on your PATH (run `uv tool update-shell` if `~/.local/bin` is not on it yet).
+The install is about 600 MB, almost all of it the Qt browser that
+`openconnect-sso` needs.
 
-To upgrade after pulling changes: `uv tool install . --force`.
+To upgrade, run the same command with `--reinstall` added.
+
+To install from a local checkout instead, run `uv tool install .` in the
+repository (`uv tool install . --force` after pulling changes).
 
 ## Set up (once)
 
