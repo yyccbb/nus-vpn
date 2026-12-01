@@ -1,6 +1,6 @@
 [project]
 name = "nus-vpn"
-version = "0.1.0"
+version = "0.2.0"
 description = "Light macOS CLI that signs in to the NUS VPN for you (you only approve MFA)"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
